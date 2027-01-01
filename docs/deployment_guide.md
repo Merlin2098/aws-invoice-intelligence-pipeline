@@ -24,8 +24,8 @@ CloudFront after `apply`.
 
 ## 2. Local Terraform state (one-time only)
 
-State is stored in `infra/terraform.tfstate`. No state bucket is
-needed. If `backend.tf` doesn't exist yet, create it and initialize:
+State is stored in `infra/terraform.tfstate`. If `backend.tf` doesn't exist
+yet, create it and initialize:
 
 ```bash
 cp infra/backend.tf.example infra/backend.tf
