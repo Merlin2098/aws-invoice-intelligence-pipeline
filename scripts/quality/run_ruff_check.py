@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 
-DEFAULT_TARGETS = ("ai", "src", "scripts")
+DEFAULT_TARGETS = ("src", "scripts")
 
 
 def main(argv: list[str] | None = None) -> int:

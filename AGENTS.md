@@ -19,11 +19,6 @@ Use these repository sources first:
 * `README.md` for the public project narrative and operating workflow
 * `docs/` for architecture notes, runbooks, deployment history, and diagrams
 * `specs/` for contracts, quality rules, metrics, prompts, and design records
-* `ai/skills/` for implementation guidance and best practices
-* `ai/skills.yaml` and `ai/context.yaml` for AI guidance configuration
-
-The AI guidance files are support material. They are not hidden orchestration
-logic and should not become a framework.
 
 ---
 
@@ -48,7 +43,7 @@ Preferred workflow:
 
 * use `make <target>` when `make` is available
 * in restricted Windows environments, use `scripts/windows/run_make.ps1`
-* run Terraform commands directly and intentionally from `infra/envs/dev`
+* run Terraform commands directly and intentionally from `infra`
 * generate Lambda bundles through the existing packaging script or `make package`
 
 Do not introduce hidden automation, background orchestration, or agent-only
@@ -111,23 +106,6 @@ Before generating a new file or artifact:
 
 Only create new files when no equivalent exists or the user explicitly requests
 one.
-
----
-
-## Cloud Areas
-
-| When the task involves... | Consult |
-|---|---|
-| Terraform infrastructure | `ai/skills/terraform/terraform_style.md`, `ai/skills/terraform/modules.md` |
-| Terraform state or backend work | `ai/skills/terraform/state_management.md` |
-| IAM permissions | `ai/skills/aws/iam_policies.md`, `ai/skills/terraform/iam_least_privilege.md` |
-| Lambda handlers | `ai/skills/aws/lambda_functions.md` |
-| Step Functions | `ai/skills/aws/step_functions.md` |
-| S3 data lake layout | `ai/skills/aws/s3_data_lake.md` |
-| Glue and Gold analytics | `ai/skills/aws/glue_jobs.md` |
-| CloudWatch logging and metrics | `ai/skills/aws/cloudwatch_logging.md` |
-| Data contracts and quality rules | `ai/skills/data/data_contracts.md`, `ai/skills/data/data_quality_guidance.md` |
-| SQL or Athena behavior | `ai/skills/sql/sql_workflow_guidance.md` |
 
 ---
 

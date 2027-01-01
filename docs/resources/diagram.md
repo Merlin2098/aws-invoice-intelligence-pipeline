@@ -140,7 +140,7 @@ This reflects the separation of responsibilities in the project:
 - `Python`: Lambda handlers, runtime, validation, materialization
 - `YAML`: contracts, quality rules, and metric definitions under `specs/`
 - `Prompts`: Bedrock system prompts for normalization and analytics SQL
-- `Terraform`: AWS infrastructure under `infra/envs/dev`
+- `Terraform`: AWS infrastructure under `infra`
 - `ASL`: Step Functions state machine definition
 
 ## 6. Summary

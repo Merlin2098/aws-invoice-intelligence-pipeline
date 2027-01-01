@@ -7,7 +7,7 @@
 # Usage:
 #   tests/terraform/step3_destroy.sh [--confirm] [TERRAFORM_DIR] [VAR_FILE]
 #
-# TERRAFORM_DIR defaults to infra/envs/dev, VAR_FILE to terraform.tfvars.
+# TERRAFORM_DIR defaults to infra, VAR_FILE to terraform.tfvars.
 # Requires the same explicit approval as terraform destroy itself, per
 # AGENTS.md -- --confirm is not a substitute for that approval.
 
@@ -24,7 +24,7 @@ for arg in "$@"; do
   esac
 done
 
-TERRAFORM_DIR="${POSITIONAL[0]:-infra/envs/dev}"
+TERRAFORM_DIR="${POSITIONAL[0]:-infra}"
 VAR_FILE="${POSITIONAL[1]:-terraform.tfvars}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

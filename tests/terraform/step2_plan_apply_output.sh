@@ -6,11 +6,11 @@
 # Usage:
 #   tests/terraform/step2_plan_apply_output.sh [TERRAFORM_DIR] [VAR_FILE]
 #
-# TERRAFORM_DIR defaults to infra/envs/dev, VAR_FILE to terraform.tfvars.
+# TERRAFORM_DIR defaults to infra, VAR_FILE to terraform.tfvars.
 
 set -uo pipefail
 
-TERRAFORM_DIR="${1:-infra/envs/dev}"
+TERRAFORM_DIR="${1:-infra}"
 VAR_FILE="${2:-terraform.tfvars}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

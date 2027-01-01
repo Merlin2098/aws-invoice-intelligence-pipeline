@@ -58,7 +58,7 @@ S3 raw/ → SQS → Lambda raw-dispatch → Step Functions:
   → validated Athena query → Bedrock NL answer.
 - Semantic Gold dataset (`gold_invoice_summary`) with business-friendly column
   names for better NL→SQL accuracy (SPEC-012).
-- Remote Terraform state backend in S3 with native locking (Terraform ≥ 1.10).
+- Single Terraform environment in `infra/` with local state (Terraform ≥ 1.10).
 - S3 data lake prefixes for raw, bronze, silver, gold, manifests, errors, and status.
 - SQS buffering with DLQ routing and CloudWatch alarms for DLQ depth, Lambda
   errors, and Step Functions failures.
@@ -131,7 +131,7 @@ variety. Methodology, per-case misses and the prompt fixes that got NL→SQL to
 ## Cost
 
 - **Guardrail:** an AWS Budget of USD 20/month is provisioned by Terraform
-  ([`budget.tf`](infra/envs/dev/budget.tf)).
+  ([`budget.tf`](infra/budget.tf)).
 - **Measured LLM cost:** about USD 1.63 per 1,000 invoices for normalization
   and USD 0.52 per 10,000 chat questions (see Model Selection).
 - **Not measured:** total monthly cost from Cost Explorer. Textract
@@ -149,12 +149,10 @@ The following recordings show the data product running end-to-end on AWS:
 ## Repository Structure
 
 ```text
-ai/                 Agent guidance, skills, and context configuration
 artifacts/lambda/   Generated Lambda deployment bundles
 docs/               Architecture notes, runbooks, deployment history, and diagrams
 frontend/           React + Vite SPA (upload, history, chat UI)
-infra/bootstrap/    One-time S3 remote-state bucket provisioning stack
-infra/envs/dev/     Executable Terraform entrypoint for the AWS dev environment
+infra/              Terraform entrypoint: single environment, local state
 infra/modules/      Focused reusable Terraform modules
 scripts/quality/    Ruff lint and format wrappers
 scripts/windows/    Windows setup and Makefile wrapper helpers
@@ -162,8 +160,7 @@ specs/              Contracts, quality rules, metrics, prompts, and design specs
 src/                Python pipeline, Lambda handlers, and analytics code
 ```
 
-The older `infra/` root stack is kept as a transition baseline. New work
-targets `infra/envs/dev`.
+`infra/` is the only Terraform environment.
 
 ## Data Lake Layers
 
@@ -179,7 +176,7 @@ targets `infra/envs/dev`.
 ## Gold Analytics Layer
 
 The Gold layer is provisioned in
-[`infra/envs/dev/analytics.tf`](infra/envs/dev/analytics.tf) and includes:
+[`infra/analytics.tf`](infra/analytics.tf) and includes:
 
 - a Glue database `invoice_pipeline_gold`,
 - an external table `gold_documents` partitioned by `batch_id`,
@@ -189,7 +186,7 @@ The Gold layer is provisioned in
 Example usage after deployment:
 
 ```powershell
-$lake = terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name
+$lake = terraform -chdir=infra output -raw data_lake_bucket_name
 $env:ATHENA_OUTPUT_LOCATION = "s3://$lake/athena-results/"
 $env:BEDROCK_MODEL_ID = "amazon.nova-micro-v1:0"
 
@@ -241,14 +238,14 @@ in [`requirements.lambda.txt`](requirements.lambda.txt).
 
 ## Terraform Deployment
 
-The active dev stack is under [`infra/envs/dev`](infra/envs/dev/README.md).
+The stack is under [`infra`](infra/README.md).
 Typical planning commands are:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\package.py --package-manager uv
-terraform -chdir=infra/envs/dev init -backend=false
-terraform -chdir=infra/envs/dev validate
-terraform -chdir=infra/envs/dev plan -var-file=terraform.tfvars.example
+terraform -chdir=infra init -backend=false
+terraform -chdir=infra validate
+terraform -chdir=infra plan -var-file=terraform.tfvars.example
 ```
 
 For a real deployment, create the artifact bucket first, upload
@@ -256,8 +253,9 @@ For a real deployment, create the artifact bucket first, upload
 plan and apply the stack. Do not run `terraform apply` without explicit approval
 and a reviewed plan.
 
-Remote state is prepared through `backend.tf.example`; copy it to `backend.tf`
-only when the backend bucket and state policy are intentionally configured.
+Terraform state is local: copy `backend.tf.example` to `backend.tf` before the
+first `init`. The resulting `infra/terraform.tfstate` is gitignored, so
+keep your own backup of it.
 
 The full step-by-step deployment is in
 [`docs/deployment_guide.md`](docs/deployment_guide.md).
@@ -275,7 +273,7 @@ After deployment, trigger the pipeline by uploading a supported document to the
 raw prefix:
 
 ```powershell
-$lake = terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name
+$lake = terraform -chdir=infra output -raw data_lake_bucket_name
 aws s3 cp .\data\raw\0000089370.tif s3://$lake/raw/run_id=run-001/0000089370.tif
 ```
 

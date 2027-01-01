@@ -46,7 +46,7 @@ import boto3
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOGS_DIR = REPO_ROOT / "logs"
 DEFAULT_DATA_DIR = REPO_ROOT / "data" / "raw"
-TERRAFORM_DIR = "infra/envs/dev"
+TERRAFORM_DIR = "infra"
 
 SUPPORTED_EXTENSIONS = {".pdf", ".tif", ".tiff"}
 CONTENT_TYPES = {".pdf": "application/pdf", ".tif": "image/tiff", ".tiff": "image/tiff"}

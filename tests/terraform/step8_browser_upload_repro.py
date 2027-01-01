@@ -33,7 +33,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOGS_DIR = REPO_ROOT / "logs"
 DATA_RAW_DIR = REPO_ROOT / "data" / "raw"
-TERRAFORM_DIR = "infra/envs/dev"
+TERRAFORM_DIR = "infra"
 
 CONTENT_TYPES = {
     ".pdf": "application/pdf",

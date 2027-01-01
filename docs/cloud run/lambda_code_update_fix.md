@@ -23,7 +23,7 @@ Added optional variable `source_code_hash` (nullable, no default).
 **`infra/modules/lambda_function/main.tf`**
 Passed `source_code_hash = var.source_code_hash` to `aws_lambda_function`.
 
-**`infra/envs/dev/main.tf` — all 4 Lambda modules**
+**`infra/main.tf` — all 4 Lambda modules**
 Passed the hash computed from the local ZIP:
 
 ```hcl
@@ -41,12 +41,12 @@ detects the difference and forces `UpdateFunctionCode` on AWS.
 .\.venv\Scripts\python.exe scripts\package.py --package-manager uv
 
 # 2. Upload to S3
-$bucket = terraform -chdir=infra/envs/dev output -raw artifact_bucket_name
+$bucket = terraform -chdir=infra output -raw artifact_bucket_name
 aws s3 cp artifacts/lambda/control_plane_bundle.zip s3://$bucket/artifacts/lambda/control_plane_bundle.zip
 
 # 3. Apply — Terraform detects the new hash and calls UpdateFunctionCode
-terraform -chdir=infra/envs/dev plan -var-file="terraform.tfvars" -out="tfplan"
-terraform -chdir=infra/envs/dev apply "tfplan"
+terraform -chdir=infra plan -var-file="terraform.tfvars" -out="tfplan"
+terraform -chdir=infra apply "tfplan"
 ```
 
 The `terraform plan` output should show `4 to change` (one per Lambda) whenever

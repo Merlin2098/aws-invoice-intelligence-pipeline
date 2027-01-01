@@ -27,25 +27,25 @@ artifacts/lambda/control_plane_bundle.zip
 Use this if the environment has not been initialized yet:
 
 ```powershell
-terraform -chdir=infra/envs/dev init -backend=false
+terraform -chdir=infra init -backend=false
 ```
 
 ## 3. Create the artifact bucket first
 The bundle must be uploaded to the artifact bucket before the full deployment.
 
 ```powershell
-terraform -chdir=infra/envs/dev plan -var-file="terraform.tfvars" -target="module.artifact_bucket" -out="tfplan-artifact"
+terraform -chdir=infra plan -var-file="terraform.tfvars" -target="module.artifact_bucket" -out="tfplan-artifact"
 ```
 
 ```powershell
-terraform -chdir=infra/envs/dev apply "tfplan-artifact"
+terraform -chdir=infra apply "tfplan-artifact"
 ```
 
 ## 4. Get the artifact bucket name
 Use the Terraform output to retrieve the real bucket name:
 
 ```powershell
-terraform -chdir=infra/envs/dev output -raw artifact_bucket_name
+terraform -chdir=infra output -raw artifact_bucket_name
 ```
 
 ## 5. Upload the bundle to the artifact bucket
@@ -59,21 +59,21 @@ aws s3 cp artifacts/lambda/control_plane_bundle.zip s3://<artifact-bucket>/artif
 Once the bundle is in S3, generate the full Terraform plan:
 
 ```powershell
-terraform -chdir=infra/envs/dev plan -var-file="terraform.tfvars" -out="tfplan"
+terraform -chdir=infra plan -var-file="terraform.tfvars" -out="tfplan"
 ```
 
 ## 7. Apply the full deployment
 Apply the reviewed plan:
 
 ```powershell
-terraform -chdir=infra/envs/dev apply "tfplan"
+terraform -chdir=infra apply "tfplan"
 ```
 
 ## 8. Inspect deployed outputs
 After deployment, inspect outputs such as bucket names, Lambda names, and the Step Functions ARN:
 
 ```powershell
-terraform -chdir=infra/envs/dev output
+terraform -chdir=infra output
 ```
 
 ## 9. Trigger the pipeline
@@ -86,7 +86,7 @@ aws s3 cp .\data\raw\0000089370.tif s3://<data-lake-bucket>/raw/run_id=run-001/0
 Replace `<data-lake-bucket>` with the value from:
 
 ```powershell
-terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name
+terraform -chdir=infra output -raw data_lake_bucket_name
 ```
 
 ## Summary

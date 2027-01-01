@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Diagnose the terraform CLI environment: which binary resolves, any TF_*
-# env vars, and a sanity-check version call against infra/envs/dev.
+# env vars, and a sanity-check version call against infra.
 #
 # Git Bash port of the former check_terraform_cli_env.ps1.
 #
@@ -60,7 +60,7 @@ done
 
 log ""
 log "=== terraform -chdir version (sanity check) ==="
-version_output="$(terraform -chdir=infra/envs/dev version 2>&1)"
+version_output="$(terraform -chdir=infra version 2>&1)"
 version_exit_code=$?
 echo "$version_output" | tee -a "$LOG_FILE"
 log "Exit code: $version_exit_code"

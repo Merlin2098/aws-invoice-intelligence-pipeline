@@ -1,0 +1,6 @@
+terraform {
+  # State lives on this machine only (gitignored). Back it up yourself.
+  backend "local" {
+    path = "terraform.tfstate"
+  }
+}

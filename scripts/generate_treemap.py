@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = REPO_ROOT / "docs" / "treemap.md"
-EXCLUDED_ROOTS = {".git", "ai"}
+EXCLUDED_ROOTS = {".git"}
 EXCLUDED_FILES = {".gitignore", "treemap.md"}
 
 

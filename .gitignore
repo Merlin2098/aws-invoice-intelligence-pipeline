@@ -84,11 +84,7 @@ override.tf.json
 .DS_Store
 Thumbs.db
 
-# Local project artifacts
-.ai/
-
-# Repository-local private prompts and generated guidance
-ai/
+# Repository-local private prompts and data
 data/
 /prompt/
 /prompts/

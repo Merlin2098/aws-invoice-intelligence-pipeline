@@ -43,22 +43,50 @@ validator rejects anything else:
 - Never allowed, no exceptions: `current_date`, `date_add`, `date_format`,
   `now()`, `INTERVAL` literals, or any other date/time function not listed
   above.
-- Date columns in this schema are stored as strings (e.g. `'2025-03-14'`), so
-  compare them as strings or wrap with `date_parse`/`cast` before using the
-  allowed functions above.
+- Date-like columns in this schema use two different string formats — using
+  the wrong format string with `date_parse` fails at query time, it is not
+  caught by the validator:
+  - Plain calendar dates — `document_date` (`gold_documents`) and
+    `invoice_date` (`gold_invoice_summary`) — are stored as `'YYYY-MM-DD'`
+    (e.g. `'2025-03-14'`). Parse with `date_parse(<col>, '%Y-%m-%d')`.
+  - Full timestamps — `created_at` (`gold_documents`) and `processing_date`
+    (`gold_invoice_summary`) — are stored as ISO-8601 UTC timestamps with
+    microseconds (e.g. `'2026-09-11T20:36:51.020910Z'`), not plain dates.
+    Parse with `date_parse(<col>, '%Y-%m-%dT%H:%i:%s.%fZ')`.
 - For "this/last month/year" style questions, there is no `current_date` to
   compare against — use the latest value already in the data instead. Copy
-  this exact pattern (substitute the real date column and table), which
-  finds the most recent month present in the data and counts rows in it:
+  this exact pattern (substitute the real date column, its matching format
+  string from above, and table), which finds the most recent month present
+  in the data and counts rows in it:
 
   ```sql
   SELECT COUNT(*) AS invoice_count
   FROM gold_invoice_summary
-  WHERE date_trunc('month', date_parse(processing_date, '%Y-%m-%d')) = (
-      SELECT date_trunc('month', date_parse(MAX(processing_date), '%Y-%m-%d'))
+  WHERE date_trunc('month', date_parse(processing_date, '%Y-%m-%dT%H:%i:%s.%fZ')) = (
+      SELECT date_trunc('month', date_parse(MAX(processing_date), '%Y-%m-%dT%H:%i:%s.%fZ'))
       FROM gold_invoice_summary
   )
   ```
 
-  For "last month" (the month before the most recent one), add a second
-  subquery that excludes the max month, following the same idea.
+  For "last month" (the month before the most recent one), there is no
+  `date_add`/`INTERVAL` available either — find it by taking the max month
+  among rows that are *not* in the max month, i.e. the second most recent
+  distinct month present in the data. Copy this exact pattern:
+
+  ```sql
+  SELECT COUNT(*) AS invoice_count
+  FROM gold_invoice_summary
+  WHERE date_trunc('month', date_parse(processing_date, '%Y-%m-%dT%H:%i:%s.%fZ')) = (
+      SELECT MAX(date_trunc('month', date_parse(processing_date, '%Y-%m-%dT%H:%i:%s.%fZ')))
+      FROM gold_invoice_summary
+      WHERE date_trunc('month', date_parse(processing_date, '%Y-%m-%dT%H:%i:%s.%fZ')) <> (
+          SELECT date_trunc('month', date_parse(MAX(processing_date), '%Y-%m-%dT%H:%i:%s.%fZ'))
+          FROM gold_invoice_summary
+      )
+  )
+  ```
+
+  Never write a literal date or timestamp string (e.g. `'2026-09-11'` or
+  `'2026-09-11T20:37:52Z'`) into the SQL for "today"/"now"/"last month"/etc.,
+  even if you know the real current date — always derive it from `MAX(...)`
+  over the data as shown above.

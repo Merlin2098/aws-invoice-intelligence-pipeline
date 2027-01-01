@@ -4,6 +4,15 @@ import { requestUploadUrls, uploadFileToS3 } from '../api/client.js'
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024
 const ACCEPTED_EXTS = ['.pdf', '.tif', '.tiff']
+// Must match _MAX_FILES_PER_UPLOAD in src/aws/lambda_handlers/control_plane.py —
+// the API rejects the whole batch if a single /uploads request exceeds this.
+const MAX_FILES_PER_REQUEST = 10
+
+function chunk(items, size) {
+  const chunks = []
+  for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size))
+  return chunks
+}
 
 function fileKey(file) { return `${file.name}-${file.size}` }
 
@@ -54,30 +63,31 @@ export default function UploadPage() {
     if (!pending.length) return
     setUploading(true)
 
-    let urls
-    try {
-      const data = await requestUploadUrls(pending.map(e => e.file))
-      urls = data.uploads
-    } catch (err) {
-      setFiles(prev => prev.map(e =>
-        e.status === 'idle' ? { ...e, status: 'error', error: err.message } : e
-      ))
-      setUploading(false)
-      return
-    }
-
-    await Promise.all(pending.map(async (entry, i) => {
-      const { upload_url } = urls[i]
-      setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, status: 'uploading' } : e))
+    for (const batch of chunk(pending, MAX_FILES_PER_REQUEST)) {
+      let urls
       try {
-        await uploadFileToS3(upload_url, entry.file, pct => {
-          setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, progress: pct } : e))
-        })
-        setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, status: 'done', progress: 100 } : e))
+        const data = await requestUploadUrls(batch.map(e => e.file))
+        urls = data.uploads
       } catch (err) {
-        setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, status: 'error', error: err.message } : e))
+        setFiles(prev => prev.map(e =>
+          batch.some(b => fileKey(b.file) === fileKey(e.file)) ? { ...e, status: 'error', error: err.message } : e
+        ))
+        continue
       }
-    }))
+
+      await Promise.all(batch.map(async (entry, i) => {
+        const { upload_url } = urls[i]
+        setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, status: 'uploading' } : e))
+        try {
+          await uploadFileToS3(upload_url, entry.file, pct => {
+            setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, progress: pct } : e))
+          })
+          setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, status: 'done', progress: 100 } : e))
+        } catch (err) {
+          setFiles(prev => prev.map(e => fileKey(e.file) === fileKey(entry.file) ? { ...e, status: 'error', error: err.message } : e))
+        }
+      }))
+    }
 
     setUploading(false)
   }

@@ -30,7 +30,7 @@ Business logic does not live hardcoded inside Lambda handlers. It is split acros
 - `Python`: runtime, OCR/LLM stages, validation, materialization, and analytics CLI
 - `YAML`: canonical contracts, quality rules, and metric expectations under `specs/`
 - `Prompts`: Bedrock system prompts for normalization and natural-language SQL
-- `Terraform`: AWS infrastructure under `infra/envs/dev`
+- `Terraform`: AWS infrastructure under `infra`
 - `ASL`: Step Functions state machine definition
 
 ## Pipeline Structure
@@ -139,7 +139,7 @@ Write policy:
 
 The project adds a Gold analytics layer cataloged in Glue and queryable from Athena.
 
-Provisioned in [`infra/envs/dev/analytics.tf`](../../infra/envs/dev/analytics.tf):
+Provisioned in [`infra/analytics.tf`](../../infra/analytics.tf):
 
 - Glue database `invoice_pipeline_gold`
 - Glue external table `gold_documents`, partitioned by `batch_id`
@@ -183,9 +183,9 @@ The main pipeline artifacts live under `src/`, `specs/`, and `infra/`:
 - [`specs/metrics/pipeline_metrics.yaml`](../../specs/metrics/pipeline_metrics.yaml): metrics expectations
 - [`specs/prompts/bedrock_normalization_prompt.md`](../../specs/prompts/bedrock_normalization_prompt.md): LLM enrichment prompt
 - [`specs/prompts/bedrock_analytics_sql_prompt.md`](../../specs/prompts/bedrock_analytics_sql_prompt.md): natural-language SQL prompt
-- [`infra/envs/dev/main.tf`](../../infra/envs/dev/main.tf): root Terraform stack for the dev environment
-- [`infra/envs/dev/analytics.tf`](../../infra/envs/dev/analytics.tf): Glue + Athena analytics layer
-- [`infra/envs/dev/state_machine.asl.json`](../../infra/envs/dev/state_machine.asl.json): Step Functions definition
+- [`infra/main.tf`](../../infra/main.tf): root Terraform stack for the dev environment
+- [`infra/analytics.tf`](../../infra/analytics.tf): Glue + Athena analytics layer
+- [`infra/state_machine.asl.json`](../../infra/state_machine.asl.json): Step Functions definition
 
 ## Local Execution
 
@@ -421,8 +421,6 @@ Post-MVP work tracked in the repository roadmap:
 - `gold_invoice_summary` semantic view (SPEC-012) with business-friendly column
   names (`supplier_name`, `subtotal_amount`, `tax_amount`) for improved NL→SQL
   accuracy.
-- Remote Terraform backend migration: S3 state bucket with versioning and native
-  locking (SPEC-014 / SPEC-007).
 - Hardened alarms, Lambda retries, and DLQ alerting for production readiness.
 - Selective reprocessing of failed or rejected documents.
 - Environment promotion: staging and production Terraform stacks beyond dev.

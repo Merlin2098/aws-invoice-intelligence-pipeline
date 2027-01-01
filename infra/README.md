@@ -1,8 +1,11 @@
-# Dev Environment
+# Infrastructure
 
 This directory is the executable Terraform entrypoint for the AWS MVP document
-pipeline. It uses the focused modules under `infra/modules/` and keeps the
-older `infra/` root stack as a temporary transition baseline.
+pipeline. It is the only environment and uses the focused modules under
+`infra/modules/`. State is stored in `infra/terraform.tfstate`.
+
+This stack used to live in `infra/envs/dev`; historical plans under `docs/` and
+`specs/` may still mention that path.
 
 ## What it provisions
 
@@ -31,17 +34,17 @@ older `infra/` root stack as a temporary transition baseline.
 
 For the full end-to-end checklist (Lambda packaging, artifact upload order,
 and frontend deploy) see
-[docs/deployment_guide.md](../../../docs/deployment_guide.md). For safely
+[docs/deployment_guide.md](../docs/deployment_guide.md). For safely
 tearing the environment down, see
-[docs/destruction_guide.md](../../../docs/destruction_guide.md).
+[docs/destruction_guide.md](../docs/destruction_guide.md).
 
 ## Suggested workflow
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\package.py --package-manager uv
-terraform -chdir=infra/envs/dev init -backend=false
-terraform -chdir=infra/envs/dev validate
-terraform -chdir=infra/envs/dev plan -var-file=terraform.tfvars.example
+terraform -chdir=infra init -backend=false
+terraform -chdir=infra validate
+terraform -chdir=infra plan -var-file=terraform.tfvars.example
 ```
 
 After packaging, upload the generated bundle to the artifact bucket key
@@ -53,7 +56,7 @@ Example upload once the artifact bucket exists:
 aws s3 cp artifacts/lambda/control_plane_bundle.zip s3://<artifact-bucket>/artifacts/lambda/control_plane_bundle.zip
 ```
 
-Copy `backend.tf.example` to `backend.tf` only when you are ready to configure
-remote state explicitly.
+Copy `backend.tf.example` to `backend.tf` to keep Terraform state in a local,
+gitignored `terraform.tfstate`. Back that file up: it is the only copy.
 
 Do not run `terraform apply` without explicit approval.
