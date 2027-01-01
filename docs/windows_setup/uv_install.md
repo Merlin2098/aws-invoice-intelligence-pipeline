@@ -116,31 +116,18 @@ on a separately installed `uv.exe`.
 
 ## 3. How This Repository Uses uv
 
-The Windows repository scripts assume uv is available through one of the paths
-above and then use it to drive the local environment.
-
-Primary commands:
+`make init` creates or updates `.venv` with every dependency group. Without
+`make`, run the same command directly:
 
 ```powershell
-.\scripts\windows\setup_env.ps1
-.\scripts\windows\update_venv.ps1
+uv sync --extra local --extra cloud --group dev-local --group dev-cloud
 ```
 
-Behavior:
-
-- `setup_env.ps1` resolves Python automatically, validates uv, creates `.venv`
-  if needed, and syncs the local environment
-- `update_venv.ps1` refreshes the environment after dependency changes
-- both wrappers prefer `python -m uv` for the selected interpreter and fall
-  back to `uv.exe` from `PATH` when that is the only valid local installation
-- the normal local uv workflow is `base + local + dev-local`
-- cloud hosts default to `base + local + cloud + dev-local + dev-cloud`
-- the default host profile is read from `.template-profile`
-- cloud can still be forced explicitly:
-
-```powershell
-.\scripts\windows\update_venv.ps1 -Profile cloud
-```
+- `.python-version` pins Python 3.11, the same version the Lambdas use. uv
+  downloads it if it is missing.
+- To upgrade dependencies, run `uv lock --upgrade` and then `make init`.
+- If Windows reports locked files in `.venv`, close editors and terminals that
+  use it, delete the folder, and run `make init` again.
 
 ## 4. Uv Host Package Refresh Warning
 
@@ -183,8 +170,7 @@ host tooling requires `pip` for package inspection.
 ```powershell
 uv --version
 py -3 -m uv --version
-.\scripts\windows\setup_env.ps1
-.\scripts\windows\update_venv.ps1
+uv sync --extra local --extra cloud --group dev-local --group dev-cloud
 ```
 
 Replace `C:\Program Files\Python314\python.exe` with the real approved Python

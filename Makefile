@@ -1,34 +1,21 @@
 ifeq ($(OS),Windows_NT)
 PYTHON ?= ./.venv/Scripts/python.exe
-UV ?= py -3 -m uv
-BOOTSTRAP_PYTHON ?= py -3
 NPM ?= npm.cmd
 SHELL := C:/Program Files/Git/usr/bin/bash.exe
 .SHELLFLAGS := -ec
 else
 PYTHON ?= ./.venv/bin/python
-UV ?= uv
-BOOTSTRAP_PYTHON ?= python3
 NPM ?= npm
 endif
 
-.PHONY: init uv-init uv-update uv-reset package package-chat treemap lint fmt clean ai-refresh \
+.PHONY: init package package-chat treemap lint fmt clean \
         tf-init tf-plan tf-apply upload-lambdas bootstrap-lambdas \
         frontend-install build-frontend sync-frontend-env deploy-frontend \
         verify-dev \
         tf-destroy-plan tf-destroy verify-destroyed backup-data-lake
 
 init:
-	$(BOOTSTRAP_PYTHON) scripts/run_uv_sync.py init
-
-uv-init:
-	$(BOOTSTRAP_PYTHON) scripts/run_uv_sync.py init
-
-uv-update:
-	$(BOOTSTRAP_PYTHON) scripts/run_uv_sync.py update
-
-uv-reset:
-	$(BOOTSTRAP_PYTHON) scripts/run_uv_sync.py reset
+	uv sync --extra local --extra cloud --group dev-local --group dev-cloud
 
 package:
 	uv run python scripts/package.py --package-manager uv
@@ -47,9 +34,6 @@ fmt:
 
 clean:
 	uv run python scripts/package.py --package-manager uv --clean
-
-ai-refresh:
-	$(PYTHON) scripts/hooks/ai_refresh.py
 
 tf-init:
 	terraform -chdir=infra init
