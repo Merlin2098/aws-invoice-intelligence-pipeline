@@ -735,6 +735,10 @@
   white-space: nowrap;
 }
 
+.td-muted {
+  color: var(--color-text-secondary);
+}
+
 .load-more {
   margin-top: 18px;
   text-align: center;

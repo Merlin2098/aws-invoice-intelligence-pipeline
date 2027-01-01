@@ -9,12 +9,21 @@ function StatusBadge({ status }) {
   return <span className={cls}>{status ?? '-'}</span>
 }
 
+function QueryReadinessBadge({ invoice }) {
+  if (invoice.status !== 'Completed') return <span className="td-muted">-</span>
+  // "Completed" means the pipeline finished; "queryable" means ConsolidateGold's
+  // Athena partition registration also succeeded, so chat/Athena can see it.
+  if (invoice.queryable) return <span className="badge badge--completed">Ready</span>
+  return <span className="badge badge--consolidating">Indexing…</span>
+}
+
 function InvoiceRow({ invoice }) {
   return (
     <tr>
       <td className="td-id">{invoice.invoice_id ?? '-'}</td>
       <td>{invoice.run_id ?? '-'}</td>
       <td><StatusBadge status={invoice.status} /></td>
+      <td><QueryReadinessBadge invoice={invoice} /></td>
       <td className="td-date">{invoice.updated_at ? new Date(invoice.updated_at).toLocaleString() : '-'}</td>
     </tr>
   )
@@ -109,6 +118,7 @@ export default function HistoryPage() {
                   <th>Invoice ID</th>
                   <th>Run ID</th>
                   <th>Status</th>
+                  <th>Query</th>
                   <th>Last Updated</th>
                 </tr>
               </thead>

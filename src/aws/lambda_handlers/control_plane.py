@@ -768,6 +768,7 @@ def _write_status(
     invoice_id: str,
     run_id: str,
     status: str,
+    queryable: bool = False,
 ) -> None:
     key = f"{STATUS_PREFIX}/{invoice_id}.json"
     object_store.write_json(
@@ -776,6 +777,11 @@ def _write_status(
             "invoice_id": invoice_id,
             "run_id": run_id,
             "status": status,
+            # True only once ConsolidateGold has written the Gold row AND its
+            # Athena partition is registered -- "Completed" alone does not
+            # guarantee the invoice shows up in Athena/chat queries yet.
+            "queryable": queryable,
+            "queryable_at": _utc_now_iso() if queryable else None,
             "updated_at": _utc_now_iso(),
         },
     )
@@ -1371,6 +1377,7 @@ def consolidate_gold(event: dict[str, Any], _context: Any = None) -> dict[str, A
                     invoice_id=document["document_id"],
                     run_id=document["run_id"],
                     status="Completed",
+                    queryable=partition_registered,
                 )
             except Exception:
                 pass  # best-effort; consolidation already succeeded
