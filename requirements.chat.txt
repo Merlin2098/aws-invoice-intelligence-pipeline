@@ -1,2 +1,5 @@
-PyYAML
-python-dateutil
+PyYAML==6.0.3
+python-dateutil==2.9.0.post0
+
+# Transitive dependency, pinned so every build is the same
+six==1.17.0
