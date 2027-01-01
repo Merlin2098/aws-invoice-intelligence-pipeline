@@ -206,7 +206,7 @@ cost savings.
 
 ### Status
 
-1. **Parser → Claude Haiku 4.5: done.** `infra/envs/dev/variables.tf` now
+1. **Parser → Claude Haiku 4.5: done.** `infra/variables.tf` now
    has separate `parser_bedrock_model_id` (default
    `us.anthropic.claude-haiku-4-5-20251001-v1:0`) and
    `chat_bedrock_model_id` variables; `terraform.tfvars` updated to match.
@@ -216,7 +216,7 @@ cost savings.
    as described above; verified by re-running the harness to 8/8 on both
    models.
 3. **NLQ -> SQL model switch to Nova Micro: done.**
-   `chat_bedrock_model_id` in `infra/envs/dev/terraform.tfvars` (and the
+   `chat_bedrock_model_id` in `infra/terraform.tfvars` (and the
    variable's default in `variables.tf`) is now `amazon.nova-micro-v1:0`.
    Note Nova model ids do **not** take the `us.`
    cross-region-inference-profile prefix that the Claude model ids in this

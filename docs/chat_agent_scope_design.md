@@ -111,7 +111,7 @@ never raw schema or credentials.
 ## Layer 5 — IAM least privilege (infrastructure boundary)
 
 Independent of the application code, the Lambda's IAM role
-([`infra/envs/dev/chat_api.tf`](../infra/envs/dev/chat_api.tf)) restricts what
+([`infra/chat_api.tf`](../infra/chat_api.tf)) restricts what
 the runtime can do at the AWS API level, regardless of what SQL gets through:
 
 | Service | Permissions | Scope |

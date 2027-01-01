@@ -9,7 +9,7 @@ URL) are read via the `terraform` binary, same as `tests/terraform/*.py`.
 
 All scripts require AWS credentials in the environment (or default profile)
 with access to the deployed `invoice-pipeline-dev` resources, and assume
-Terraform state for `infra/envs/dev` is initialized and up to date.
+Terraform state for `infra` is initialized and up to date.
 
 ## Scripts
 

@@ -4,7 +4,7 @@
 Runs:
   1) aws s3 ls s3://<site-bucket>/ --recursive
   2) aws s3api get-bucket-policy --bucket <site-bucket>
-  3) terraform -chdir=infra/envs/dev state list | grep site_bucket_policy
+  3) terraform -chdir=infra state list | grep site_bucket_policy
 
 Logs combined output to logs/tf_step5_check_site_bucket_<timestamp>.log.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOGS_DIR = REPO_ROOT / "logs"
 
-TERRAFORM_DIR = "infra/envs/dev"
+TERRAFORM_DIR = "infra"
 SITE_BUCKET = "invoice-pipeline-dev-184670914470-site"
 REGION = "us-east-1"
 

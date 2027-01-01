@@ -14,7 +14,7 @@ output "aws_account_id" {
 }
 
 output "backend_tf_snippet" {
-  description = "Ready-to-paste backend block for infra/envs/dev/backend.tf."
+  description = "Ready-to-paste backend block for infra/backend.tf."
   value       = <<-EOT
     terraform {
       backend "s3" {

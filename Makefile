@@ -13,7 +13,6 @@ NPM ?= npm
 endif
 
 .PHONY: init uv-init uv-update uv-reset package package-chat treemap lint fmt clean ai-refresh \
-        bootstrap-init bootstrap-apply \
         tf-init tf-plan tf-apply upload-lambdas bootstrap-lambdas \
         frontend-install build-frontend sync-frontend-env deploy-frontend \
         verify-dev \
@@ -52,23 +51,17 @@ clean:
 ai-refresh:
 	$(PYTHON) scripts/hooks/ai_refresh.py
 
-bootstrap-init:
-	terraform -chdir=infra/bootstrap init
-
-bootstrap-apply:
-	terraform -chdir=infra/bootstrap apply
-
 tf-init:
-	terraform -chdir=infra/envs/dev init
+	terraform -chdir=infra init
 
 tf-plan:
-	terraform -chdir=infra/envs/dev plan -var-file=terraform.tfvars -out=tfplan
+	terraform -chdir=infra plan -var-file=terraform.tfvars -out=tfplan
 
 tf-apply:
-	terraform -chdir=infra/envs/dev apply tfplan
+	terraform -chdir=infra apply tfplan
 
 upload-lambdas:
-	$(eval ARTIFACT_BUCKET := $(shell terraform -chdir=infra/envs/dev output -raw artifact_bucket_name))
+	$(eval ARTIFACT_BUCKET := $(shell terraform -chdir=infra output -raw artifact_bucket_name))
 	aws s3 cp artifacts/lambda/control_plane_bundle.zip \
 		s3://$(ARTIFACT_BUCKET)/artifacts/lambda/control_plane_bundle.zip
 	aws s3 cp artifacts/lambda/chat_bundle.zip \
@@ -94,12 +87,12 @@ build-frontend:
 # Regenerates frontend/.env.local from the live API Gateway URL. Run any time
 # the API Gateway is recreated (new web_api_base_url) before rebuilding.
 sync-frontend-env:
-	$(eval API_BASE_URL := $(shell terraform -chdir=infra/envs/dev output -raw web_api_base_url))
+	$(eval API_BASE_URL := $(shell terraform -chdir=infra output -raw web_api_base_url))
 	echo "VITE_API_BASE_URL=$(API_BASE_URL)" > frontend/.env.local
 
 deploy-frontend:
-	$(eval SITE_BUCKET ?= $(shell terraform -chdir=infra/envs/dev output -raw site_bucket_name))
-	$(eval CF_DIST_ID ?= $(shell terraform -chdir=infra/envs/dev output -raw cloudfront_distribution_id))
+	$(eval SITE_BUCKET ?= $(shell terraform -chdir=infra output -raw site_bucket_name))
+	$(eval CF_DIST_ID ?= $(shell terraform -chdir=infra output -raw cloudfront_distribution_id))
 	aws s3 sync frontend/dist/ s3://$(SITE_BUCKET)/ --delete
 	@if [ -n "$(CF_DIST_ID)" ]; then \
 		aws cloudfront create-invalidation --distribution-id $(CF_DIST_ID) --paths "/*"; \
@@ -115,7 +108,7 @@ verify-dev:
 # Backs up the data lake bucket before a destroy. force_destroy=true means
 # terraform destroy deletes bucket contents with no confirmation prompt.
 backup-data-lake:
-	$(eval DATA_LAKE_BUCKET := $(shell terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name))
+	$(eval DATA_LAKE_BUCKET := $(shell terraform -chdir=infra output -raw data_lake_bucket_name))
 	aws s3 sync s3://$(DATA_LAKE_BUCKET)/ ./backup-data-lake/
 
 # Dry run only — writes the full plan to logs/tf_step3_destroy_<timestamp>.log,
@@ -133,7 +126,7 @@ tf-destroy:
 # captured them before destroying (terraform output no longer works once the
 # state is empty).
 verify-destroyed:
-	terraform -chdir=infra/envs/dev state list
+	terraform -chdir=infra state list
 	@if [ -n "$(DATA_LAKE_BUCKET)" ]; then aws s3api head-bucket --bucket $(DATA_LAKE_BUCKET) 2>&1 || true; fi
 	@if [ -n "$(ARTIFACT_BUCKET)" ]; then aws s3api head-bucket --bucket $(ARTIFACT_BUCKET) 2>&1 || true; fi
 	@if [ -n "$(SITE_BUCKET)" ]; then aws s3api head-bucket --bucket $(SITE_BUCKET) 2>&1 || true; fi

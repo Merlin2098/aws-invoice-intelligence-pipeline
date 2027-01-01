@@ -65,7 +65,7 @@ data "aws_iam_policy_document" "pipeline_status_write" {
 # ──────────────────────────────────────────────────────────────
 
 module "upload_lambda_log_group" {
-  source = "../../modules/cloudwatch_log_group"
+  source = "./modules/cloudwatch_log_group"
 
   name              = "/aws/lambda/${local.upload_lambda_name}"
   retention_in_days = var.lambda_log_retention_in_days
@@ -73,7 +73,7 @@ module "upload_lambda_log_group" {
 }
 
 module "invoice_status_lambda_log_group" {
-  source = "../../modules/cloudwatch_log_group"
+  source = "./modules/cloudwatch_log_group"
 
   name              = "/aws/lambda/${local.invoice_status_lambda_name}"
   retention_in_days = var.lambda_log_retention_in_days
@@ -81,7 +81,7 @@ module "invoice_status_lambda_log_group" {
 }
 
 module "list_invoices_lambda_log_group" {
-  source = "../../modules/cloudwatch_log_group"
+  source = "./modules/cloudwatch_log_group"
 
   name              = "/aws/lambda/${local.list_invoices_lambda_name}"
   retention_in_days = var.lambda_log_retention_in_days
@@ -115,7 +115,7 @@ data "aws_iam_policy_document" "web_api_logging" {
 }
 
 module "upload_lambda_role" {
-  source = "../../modules/iam_role"
+  source = "./modules/iam_role"
 
   name             = "${local.name_prefix}-upload-role"
   trusted_services = ["lambda.amazonaws.com"]
@@ -127,7 +127,7 @@ module "upload_lambda_role" {
 }
 
 module "invoice_status_lambda_role" {
-  source = "../../modules/iam_role"
+  source = "./modules/iam_role"
 
   name             = "${local.name_prefix}-invoice-status-role"
   trusted_services = ["lambda.amazonaws.com"]
@@ -139,7 +139,7 @@ module "invoice_status_lambda_role" {
 }
 
 module "list_invoices_lambda_role" {
-  source = "../../modules/iam_role"
+  source = "./modules/iam_role"
 
   name             = "${local.name_prefix}-list-invoices-role"
   trusted_services = ["lambda.amazonaws.com"]
@@ -168,13 +168,13 @@ resource "aws_iam_role_policy" "enrich_llm_status_write" {
 # ──────────────────────────────────────────────────────────────
 
 module "upload_lambda" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name    = local.upload_lambda_name
   role_arn         = module.upload_lambda_role.role_arn
   s3_bucket        = module.artifact_bucket.bucket_name
   s3_key           = var.lambda_package_s3_key
-  source_code_hash = filebase64sha256("${path.root}/../../../artifacts/lambda/control_plane_bundle.zip")
+  source_code_hash = filebase64sha256("${path.root}/../artifacts/lambda/control_plane_bundle.zip")
   runtime          = var.lambda_runtime
   handler          = "src.aws.lambda_handlers.control_plane.generate_upload_urls"
   timeout          = 30
@@ -190,13 +190,13 @@ module "upload_lambda" {
 }
 
 module "invoice_status_lambda" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name    = local.invoice_status_lambda_name
   role_arn         = module.invoice_status_lambda_role.role_arn
   s3_bucket        = module.artifact_bucket.bucket_name
   s3_key           = var.lambda_package_s3_key
-  source_code_hash = filebase64sha256("${path.root}/../../../artifacts/lambda/control_plane_bundle.zip")
+  source_code_hash = filebase64sha256("${path.root}/../artifacts/lambda/control_plane_bundle.zip")
   runtime          = var.lambda_runtime
   handler          = "src.aws.lambda_handlers.control_plane.get_invoice_status"
   timeout          = 15
@@ -209,13 +209,13 @@ module "invoice_status_lambda" {
 }
 
 module "list_invoices_lambda" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name    = local.list_invoices_lambda_name
   role_arn         = module.list_invoices_lambda_role.role_arn
   s3_bucket        = module.artifact_bucket.bucket_name
   s3_key           = var.lambda_package_s3_key
-  source_code_hash = filebase64sha256("${path.root}/../../../artifacts/lambda/control_plane_bundle.zip")
+  source_code_hash = filebase64sha256("${path.root}/../artifacts/lambda/control_plane_bundle.zip")
   runtime          = var.lambda_runtime
   handler          = "src.aws.lambda_handlers.control_plane.list_invoices"
   timeout          = 15
