@@ -9,7 +9,6 @@ command style that matches how `make.exe` is installed.
 make treemap
 make lint
 make package
-make ai-refresh
 ```
 
 ## Git Bash without `make.exe` in `PATH`
@@ -43,5 +42,4 @@ The wrapper also runs directly from PowerShell:
 .\scripts\windows\run_make.ps1 treemap
 .\scripts\windows\run_make.ps1 lint
 .\scripts\windows\run_make.ps1 package
-.\scripts\windows\run_make.ps1 ai-refresh
 ```

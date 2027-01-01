@@ -20,7 +20,6 @@ local = [
     "duckdb",
     "fastexcel",
     "openpyxl",
-    "pathspec",
     "polars",
     "psycopg2-binary",
     "setuptools",
@@ -35,7 +34,6 @@ cloud = [
 
 [dependency-groups]
 dev-local = [
-    "pre-commit",
     "ruff",
     "pillow",
     "pytesseract",

@@ -6,7 +6,6 @@
       "Bash(make fmt)",
       "Bash(make package)",
       "Bash(make treemap)",
-      "Bash(make ai-refresh)",
       "Bash(make clean)",
       "Bash(terraform fmt:*)",
       "Bash(terraform validate:*)",

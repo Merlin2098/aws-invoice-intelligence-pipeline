@@ -112,20 +112,13 @@ invoice_pipeline/
 |   |-- web_api.tf
 |   `-- web_portal.tf
 |-- scripts/
-|   |-- hooks/
-|   |   |-- ai_refresh.py
-|   |   `-- sync_dependencies.py
 |   |-- quality/
 |   |   |-- run_ruff_check.py
 |   |   `-- run_ruff_format.py
 |   |-- windows/
-|   |   |-- run_make.ps1
-|   |   |-- setup_env.ps1
-|   |   `-- update_venv.ps1
+|   |   `-- run_make.ps1
 |   |-- generate_treemap.py
 |   |-- package.py
-|   |-- run_pip_init.py
-|   |-- run_uv_sync.py
 |   `-- stress_pipeline.py
 |-- specs/
 |   |-- acceptance/
@@ -246,8 +239,7 @@ invoice_pipeline/
 |   |-- check_terraform_cli_env.sh
 |   `-- README.md
 |-- .gitattributes
-|-- .pre-commit-config.yaml
-|-- .template-profile
+|-- .python-version
 |-- AGENTS.md
 |-- CLAUDE.md
 |-- LICENSE

@@ -96,7 +96,6 @@ The following recordings show the data product running end-to-end on AWS.
 ## Repository Structure
 
 ```text
-ai/                 Agent guidance, skills, and context configuration
 artifacts/lambda/   Generated Lambda deployment bundles
 docs/               Architecture notes, runbooks, deployment history, and diagrams
 frontend/           React + Vite SPA (upload, history, chat UI)
