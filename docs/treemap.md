@@ -244,7 +244,6 @@ invoice_pipeline/
 |   |   |-- step8_browser_upload_repro.py
 |   |   `-- step9_test_chat_nlq.py
 |   |-- check_terraform_cli_env.sh
-|   |-- check_tfstate_bucket.sh
 |   `-- README.md
 |-- .gitattributes
 |-- .pre-commit-config.yaml
