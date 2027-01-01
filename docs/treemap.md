@@ -55,11 +55,6 @@ invoice_pipeline/
 |   |-- package.json
 |   `-- vite.config.js
 |-- infra/
-|   |-- bootstrap/
-|   |   |-- .terraform.lock.hcl
-|   |   |-- main.tf
-|   |   |-- outputs.tf
-|   |   `-- variables.tf
 |   |-- env/
 |   |-- modules/
 |   |   |-- bedrock_permissions/
