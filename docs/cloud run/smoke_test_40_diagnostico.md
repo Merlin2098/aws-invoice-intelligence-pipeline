@@ -52,7 +52,7 @@ aws s3api head-object --bucket invoice-pipeline-dev-184670914470-lake \
 Sin embargo, el Lambda en ejecución recibió **403 Forbidden** sobre el mismo bucket y prefijo. Esto indica que:
 
 - El usuario CLI (con permisos administrativos) **sí** tiene `s3:GetObject` sobre `silver/valid/*`
-- El rol del Lambda `invoice-pipeline-dev-process-document-role` **NO** tiene `s3:GetObject` sobre `silver/valid/*` aplicado en AWS, aunque el código Terraform sí lo declara en el statement `CheckSilverIdempotency` (línea 173-179 de `infra/envs/dev/main.tf`)
+- El rol del Lambda `invoice-pipeline-dev-process-document-role` **NO** tiene `s3:GetObject` sobre `silver/valid/*` aplicado en AWS, aunque el código Terraform sí lo declara en el statement `CheckSilverIdempotency` (línea 173-179 de `infra/main.tf`)
 
 ### Diagnóstico
 
@@ -93,9 +93,9 @@ A pesar del fallo del guard de idempotencia, varios componentes nuevos sí funci
 Eliminar el rol del state y dejar que Terraform lo recree:
 
 ```powershell
-terraform -chdir="infra/envs/dev" state rm "module.process_document_role.aws_iam_role.this"
-terraform -chdir="infra/envs/dev" plan -out=tfplan-sqs
-terraform -chdir="infra/envs/dev" apply tfplan-sqs
+terraform -chdir="infra" state rm "module.process_document_role.aws_iam_role.this"
+terraform -chdir="infra" plan -out=tfplan-sqs
+terraform -chdir="infra" apply tfplan-sqs
 ```
 
 Tras el apply, validar **explícitamente** que la policy contiene los 4 statements:

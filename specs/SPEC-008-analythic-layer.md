@@ -25,7 +25,7 @@ The architecture already uses:
 * Bedrock
 * Terraform
 
-The active cloud MVP lives under `infra/envs/dev` and currently writes Gold as a
+The active cloud MVP lives under `infra` and currently writes Gold as a
 completed batch snapshot:
 
 ```text
@@ -346,7 +346,7 @@ with:
 * cost controls
 
 The first implementation phase SHOULD create only the dev workgroup from
-`infra/envs/dev`.
+`infra`.
 
 ---
 

@@ -100,8 +100,8 @@ ai/                 Agent guidance, skills, and context configuration
 artifacts/lambda/   Generated Lambda deployment bundles
 docs/               Architecture notes, runbooks, deployment history, and diagrams
 frontend/           React + Vite SPA (upload, history, chat UI)
-infra/bootstrap/    One-time S3 remote-state bucket provisioning stack
-infra/envs/dev/     Executable Terraform entrypoint for the AWS dev environment
+infra/              Terraform entrypoint: single environment, local state
+infra/bootstrap/    Legacy S3 state bucket stack (state is now local)
 infra/modules/      Focused reusable Terraform modules
 scripts/quality/    Ruff lint and format wrappers
 scripts/windows/    Windows setup and Makefile wrapper helpers
@@ -109,8 +109,7 @@ specs/              Contracts, quality rules, metrics, prompts, and design specs
 src/                Python pipeline, Lambda handlers, and analytics code
 ```
 
-The older `infra/` root stack is kept as a transition baseline. New work
-targets `infra/envs/dev`.
+`infra/` is the only Terraform environment.
 
 ## Data Lake Layers
 
@@ -126,7 +125,7 @@ targets `infra/envs/dev`.
 ## Gold Analytics Layer
 
 The Gold layer is provisioned in
-[`infra/envs/dev/analytics.tf`](infra/envs/dev/analytics.tf) and includes:
+[`infra/analytics.tf`](infra/analytics.tf) and includes:
 
 - a Glue database `invoice_pipeline_gold`,
 - an external table `gold_documents` partitioned by `batch_id`,
@@ -136,7 +135,7 @@ The Gold layer is provisioned in
 Example usage after deployment:
 
 ```powershell
-$lake = terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name
+$lake = terraform -chdir=infra output -raw data_lake_bucket_name
 $env:ATHENA_OUTPUT_LOCATION = "s3://$lake/athena-results/"
 $env:BEDROCK_MODEL_ID = "anthropic.claude-3-haiku-20240307-v1:0"
 
@@ -188,14 +187,14 @@ in [`requirements.lambda.txt`](requirements.lambda.txt).
 
 ## Terraform Deployment
 
-The active dev stack is under [`infra/envs/dev`](infra/envs/dev/README.md).
+The stack is under [`infra`](infra/README.md).
 Typical planning commands are:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\package.py --package-manager uv
-terraform -chdir=infra/envs/dev init -backend=false
-terraform -chdir=infra/envs/dev validate
-terraform -chdir=infra/envs/dev plan -var-file=terraform.tfvars.example
+terraform -chdir=infra init -backend=false
+terraform -chdir=infra validate
+terraform -chdir=infra plan -var-file=terraform.tfvars.example
 ```
 
 For a real deployment, create the artifact bucket first, upload
@@ -203,8 +202,9 @@ For a real deployment, create the artifact bucket first, upload
 plan and apply the stack. Do not run `terraform apply` without explicit approval
 and a reviewed plan.
 
-Remote state is prepared through `backend.tf.example`; copy it to `backend.tf`
-only when the backend bucket and state policy are intentionally configured.
+Terraform state is local: copy `backend.tf.example` to `backend.tf` before the
+first `init`. The resulting `infra/terraform.tfstate` is gitignored, so
+keep your own backup of it.
 
 ## Operational Validation
 
@@ -212,7 +212,7 @@ After deployment, trigger the pipeline by uploading a supported document to the
 raw prefix:
 
 ```powershell
-$lake = terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name
+$lake = terraform -chdir=infra output -raw data_lake_bucket_name
 aws s3 cp .\data\raw\0000089370.tif s3://$lake/raw/run_id=run-001/0000089370.tif
 ```
 

@@ -9,8 +9,8 @@ commands to run.
 - Git Bash as the terminal (see [docs/deployment_guide.md](../docs/deployment_guide.md)).
 - AWS credentials in the environment or default profile, with access to the
   deployed `invoice-pipeline-dev` resources.
-- Terraform state for `infra/envs/dev` initialized and up to date
-  (`terraform -chdir=infra/envs/dev init`) — most scripts read live values
+- Terraform state for `infra` initialized and up to date
+  (`terraform -chdir=infra init`) — most scripts read live values
   via `terraform output`, so an uninitialized or out-of-date state will make
   them fail before they even reach AWS.
 - Python scripts: the project's `uv`-managed virtualenv, with `boto3`
@@ -42,7 +42,7 @@ script.
 ### `tests/terraform/` — infra lifecycle and diagnostics
 
 Ordered steps for standing up, verifying, and tearing down the
-`infra/envs/dev` stack, plus point-in-time diagnostic scripts written while
+`infra` stack, plus point-in-time diagnostic scripts written while
 debugging specific issues. Steps 1–4 are Bash wrappers around
 `terraform`/`aws` CLI calls; steps 5–9 are Python (some predate this
 Git Bash migration and already used `subprocess/urllib`, so they were left
@@ -89,6 +89,6 @@ python tests/model_comparison/run_comparison.py --task nlq
   carry the same approval requirement as running those commands directly —
   see [AGENTS.md](../AGENTS.md) for the project's approval boundaries.
 - If a script fails immediately with a Terraform backend/output error,
-  check `terraform -chdir=infra/envs/dev init` and `terraform -chdir=infra/envs/dev output`
+  check `terraform -chdir=infra init` and `terraform -chdir=infra output`
   work on their own first — most failures here are an out-of-date or
   uninitialized local Terraform state, not a bug in the script.

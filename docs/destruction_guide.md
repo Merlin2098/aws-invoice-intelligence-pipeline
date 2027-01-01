@@ -13,7 +13,7 @@ leaving orphaned resources that keep billing.
 ## 1. Before you destroy — what you will lose
 
 This environment is configured with `force_destroy = true`
-([infra/envs/dev/terraform.tfvars](../infra/envs/dev/terraform.tfvars)),
+([infra/terraform.tfvars](../infra/terraform.tfvars)),
 which applies to:
 
 - **Data lake bucket** (`raw/`, `bronze/`, `silver/`, `gold/`, `errors/`) —
@@ -40,10 +40,9 @@ make backup-data-lake
 
 ## 2. What `terraform destroy` does NOT touch
 
-- **Terraform state backend** (`infra/bootstrap`) — the S3 bucket holding
-  remote state has `force_destroy = false` and its own lifecycle. Destroying
-  `infra/envs/dev` does not destroy the state bucket itself, only the
-  resources tracked in that state.
+- **Legacy state bucket** (`infra/bootstrap`) — the S3 bucket that held state
+  before the move to a local backend has `force_destroy = false` and its own
+  lifecycle. Destroying `infra` does not destroy it.
 - **CloudWatch Logs created by Lambda invocations** — log groups are
   Terraform-managed (so `destroy` removes them), but if retention expired
   or groups were created outside Terraform, check manually after destroy.
@@ -56,17 +55,17 @@ If you just want to stop ongoing costs (Bedrock/Textract calls, API Gateway,
 CloudFront) but plan to redeploy soon, a full `destroy` + later full
 `apply` is usually simpler than trying to selectively stop services —
 Terraform doesn't have a "pause" concept. There is no partial-teardown
-target in this repo; treat destroy as all-or-nothing for `infra/envs/dev`.
+target in this repo; treat destroy as all-or-nothing for `infra`.
 
 If cost is the only concern, check the budget alert first instead of
 tearing down:
 
 ```bash
-terraform -chdir=infra/envs/dev output budget_name
+terraform -chdir=infra output budget_name
 ```
 
 (configured via `budget_alert_email` in
-[infra/envs/dev/terraform.tfvars](../infra/envs/dev/terraform.tfvars),
+[infra/terraform.tfvars](../infra/terraform.tfvars),
 currently `rfuculmana@gmail.com`).
 
 ## 4. Full teardown — dry run first
@@ -165,7 +164,7 @@ make verify-destroyed
 Confirms `terraform state list` is empty and that the CloudFront
 distribution is gone. Since `terraform output` no longer works once state is
 empty, capture the bucket names *before* destroying (e.g.
-`terraform -chdir=infra/envs/dev output -raw data_lake_bucket_name`, and
+`terraform -chdir=infra output -raw data_lake_bucket_name`, and
 likewise for `artifact_bucket_name` / `site_bucket_name`) and pass them as
 env vars to get `head-bucket` 404 checks on each:
 
@@ -173,20 +172,20 @@ env vars to get `head-bucket` 404 checks on each:
 make verify-destroyed DATA_LAKE_BUCKET=<bucket> ARTIFACT_BUCKET=<bucket> SITE_BUCKET=<bucket>
 ```
 
-Things that are **not** part of `infra/envs/dev` state and will survive a
+Things that are **not** part of `infra` state and will survive a
 destroy (by design — these are either one-time bootstrap or local-only):
 
-- `infra/bootstrap` (Terraform state bucket) — only tear down separately if
-  you're decommissioning the project entirely; see Section 8.
+- `infra/bootstrap` (legacy Terraform state bucket) — torn down separately;
+  see Section 8.
 - Local artifacts: `artifacts/lambda/*.zip`, `frontend/dist/`,
   `frontend/.env.local` — harmless to keep, needed again on redeploy.
 - `logs/*.log` — local diagnostic history, not AWS state.
 
-## 8. Decommissioning the state backend (rare — separate stack)
+## 8. Decommissioning the legacy state bucket (separate stack)
 
-Only do this if you are permanently removing the project from this AWS
-account, after `infra/envs/dev` has been fully destroyed (the state bucket
-is what `infra/envs/dev` itself depends on for remote state):
+Only do this once `infra` has been migrated to the local backend,
+`terraform state list` shows the expected resources, and the local state file
+is backed up:
 
 ```bash
 terraform -chdir=infra/bootstrap plan -destroy
@@ -197,8 +196,8 @@ The state bucket has `force_destroy = false` and versioning enabled
 ([infra/bootstrap/main.tf](../infra/bootstrap/main.tf)) — if it contains any
 state file versions, `destroy` will fail until those are removed. This is an
 intentional extra safeguard against accidentally deleting the only record of
-what was deployed; do not bypass it by toggling `force_destroy` unless you
-are certain no other environment depends on this backend.
+what was deployed; remove them only after the checks above, and only if no
+other environment or machine still uses this bucket.
 
 ## 9. Redeploying after a full teardown
 

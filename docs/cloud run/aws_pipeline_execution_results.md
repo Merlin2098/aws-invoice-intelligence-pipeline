@@ -3,7 +3,7 @@
 ## Context
 
 This document records the observed results of the first end-to-end AWS pipeline
-execution using the Terraform stack under `infra/envs/dev`.
+execution using the Terraform stack under `infra`.
 
 Test document:
 

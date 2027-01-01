@@ -48,7 +48,7 @@ Preferred workflow:
 
 * use `make <target>` when `make` is available
 * in restricted Windows environments, use `scripts/windows/run_make.ps1`
-* run Terraform commands directly and intentionally from `infra/envs/dev`
+* run Terraform commands directly and intentionally from `infra`
 * generate Lambda bundles through the existing packaging script or `make package`
 
 Do not introduce hidden automation, background orchestration, or agent-only

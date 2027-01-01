@@ -18,24 +18,27 @@ CloudFront after `apply`.
 - Terraform, `uv`, Node/npm, and `make` available. On Windows without
   `make.exe` in `PATH`, see
   [docs/windows_setup/make_cheatlist.md](windows_setup/make_cheatlist.md).
-- `infra/envs/dev/terraform.tfvars` exists and is filled in (copy from
-  [infra/envs/dev/terraform.tfvars.example](../infra/envs/dev/terraform.tfvars.example)
+- `infra/terraform.tfvars` exists and is filled in (copy from
+  [infra/terraform.tfvars.example](../infra/terraform.tfvars.example)
   if missing). This file is gitignored — it must be created locally.
 
-## 2. Bootstrap (one-time only)
+## 2. Local Terraform state (one-time only)
 
-Only needed if the Terraform S3 backend (`infra/bootstrap`) doesn't exist
-yet for this account/region:
+State is stored in `infra/terraform.tfstate`. No state bucket is
+needed. If `backend.tf` doesn't exist yet, create it and initialize:
 
 ```bash
-make bootstrap-init
-make bootstrap-apply   # requires approval
+cp infra/backend.tf.example infra/backend.tf
+make tf-init
 ```
+
+The state file is gitignored and exists only on this machine, so back it up
+after every apply.
 
 ## 3. First Terraform apply — initial infrastructure
 
 Every Lambda module in
-[infra/envs/dev/main.tf](../infra/envs/dev/main.tf) sets:
+[infra/main.tf](../infra/main.tf) sets:
 
 ```hcl
 source_code_hash = filebase64sha256("${path.root}/../../../artifacts/lambda/control_plane_bundle.zip")
