@@ -40,9 +40,6 @@ make backup-data-lake
 
 ## 2. What `terraform destroy` does NOT touch
 
-- **Legacy state bucket** (`infra/bootstrap`) — the S3 bucket that held state
-  before the move to a local backend has `force_destroy = false` and its own
-  lifecycle. Destroying `infra` does not destroy it.
 - **CloudWatch Logs created by Lambda invocations** — log groups are
   Terraform-managed (so `destroy` removes them), but if retention expired
   or groups were created outside Terraform, check manually after destroy.
@@ -173,33 +170,13 @@ make verify-destroyed DATA_LAKE_BUCKET=<bucket> ARTIFACT_BUCKET=<bucket> SITE_BU
 ```
 
 Things that are **not** part of `infra` state and will survive a
-destroy (by design — these are either one-time bootstrap or local-only):
+destroy (by design — these are local-only):
 
-- `infra/bootstrap` (legacy Terraform state bucket) — torn down separately;
-  see Section 8.
 - Local artifacts: `artifacts/lambda/*.zip`, `frontend/dist/`,
   `frontend/.env.local` — harmless to keep, needed again on redeploy.
 - `logs/*.log` — local diagnostic history, not AWS state.
 
-## 8. Decommissioning the legacy state bucket (separate stack)
-
-Only do this once `infra` has been migrated to the local backend,
-`terraform state list` shows the expected resources, and the local state file
-is backed up:
-
-```bash
-terraform -chdir=infra/bootstrap plan -destroy
-terraform -chdir=infra/bootstrap destroy   # requires approval
-```
-
-The state bucket has `force_destroy = false` and versioning enabled
-([infra/bootstrap/main.tf](../infra/bootstrap/main.tf)) — if it contains any
-state file versions, `destroy` will fail until those are removed. This is an
-intentional extra safeguard against accidentally deleting the only record of
-what was deployed; remove them only after the checks above, and only if no
-other environment or machine still uses this bucket.
-
-## 9. Redeploying after a full teardown
+## 8. Redeploying after a full teardown
 
 A full `destroy` removes the artifact bucket, so the next `apply` is a
 from-scratch run — follow

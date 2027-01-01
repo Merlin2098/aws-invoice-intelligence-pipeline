@@ -101,7 +101,6 @@ artifacts/lambda/   Generated Lambda deployment bundles
 docs/               Architecture notes, runbooks, deployment history, and diagrams
 frontend/           React + Vite SPA (upload, history, chat UI)
 infra/              Terraform entrypoint: single environment, local state
-infra/bootstrap/    Legacy S3 state bucket stack (state is now local)
 infra/modules/      Focused reusable Terraform modules
 scripts/quality/    Ruff lint and format wrappers
 scripts/windows/    Windows setup and Makefile wrapper helpers
@@ -243,8 +242,6 @@ conversational analytics — is deployed and validated on AWS:
 - Harden CloudWatch alarms, Lambda retries, and DLQ alerting.
 - Selective reprocessing for failed or rejected documents.
 - `gold_invoice_summary` semantic view (SPEC-012) for richer NL→SQL grounding.
-- Remote Terraform backend migration with S3 state bucket and native locking
-  (SPEC-014 / SPEC-007).
 - Environment promotion beyond dev (staging, production stacks).
 - Optional: QuickSight or BI tool integration in direct-query mode over Athena.
 

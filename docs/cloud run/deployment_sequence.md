@@ -4,8 +4,7 @@ Complete ordered flow to deploy the invoice pipeline to AWS from PowerShell at t
 
 ## Phase 0 — Local state (one-time, run once per machine)
 
-Terraform state is stored in `infra/terraform.tfstate`. No state bucket
-is needed.
+Terraform state is stored in `infra/terraform.tfstate`.
 
 ```powershell
 Copy-Item infra\backend.tf.example infra\backend.tf

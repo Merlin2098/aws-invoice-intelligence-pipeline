@@ -421,8 +421,6 @@ Post-MVP work tracked in the repository roadmap:
 - `gold_invoice_summary` semantic view (SPEC-012) with business-friendly column
   names (`supplier_name`, `subtotal_amount`, `tax_amount`) for improved NL→SQL
   accuracy.
-- Remote Terraform backend migration: S3 state bucket with versioning and native
-  locking (SPEC-014 / SPEC-007).
 - Hardened alarms, Lambda retries, and DLQ alerting for production readiness.
 - Selective reprocessing of failed or rejected documents.
 - Environment promotion: staging and production Terraform stacks beyond dev.
