@@ -14,9 +14,17 @@ invoice_pipeline/
 |   |   `-- smoke_test_40_diagnostico.md
 |   |-- design/
 |   |   `-- DESIGN.md
+|   |-- images/
+|   |   |-- app-chat.png
+|   |   |-- app-history.png
+|   |   |-- app-upload.png
+|   |   |-- demo.gif
+|   |   `-- sample-invoice.png
 |   |-- resources/
 |   |   |-- architecture.dot
 |   |   |-- architecture_diagram.png
+|   |   |-- architecture_overview.dot
+|   |   |-- architecture_overview.png
 |   |   |-- diagram.md
 |   |   |-- invoice-pipeline-architecture.html
 |   |   `-- overview.md
