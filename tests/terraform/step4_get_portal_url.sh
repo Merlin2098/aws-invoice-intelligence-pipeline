@@ -6,11 +6,11 @@
 # Usage:
 #   tests/terraform/step4_get_portal_url.sh [TERRAFORM_DIR]
 #
-# TERRAFORM_DIR defaults to infra/envs/dev.
+# TERRAFORM_DIR defaults to infra.
 
 set -uo pipefail
 
-TERRAFORM_DIR="${1:-infra/envs/dev}"
+TERRAFORM_DIR="${1:-infra}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOGS_DIR="$REPO_ROOT/logs"

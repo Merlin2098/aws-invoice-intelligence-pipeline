@@ -278,7 +278,7 @@ Success
 ### Modified Components
 
 ```text
-infra/envs/dev/state_machine.asl.json
+infra/state_machine.asl.json
 ```
 
 ### Existing Resources Reused

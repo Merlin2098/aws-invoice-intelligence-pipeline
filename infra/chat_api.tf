@@ -94,7 +94,7 @@ data "aws_iam_policy_document" "chat_logging" {
 # ──────────────────────────────────────────────────────────────
 
 module "chat_lambda_log_group" {
-  source = "../../modules/cloudwatch_log_group"
+  source = "./modules/cloudwatch_log_group"
 
   name              = "/aws/lambda/${local.chat_lambda_name}"
   retention_in_days = var.lambda_log_retention_in_days
@@ -106,7 +106,7 @@ module "chat_lambda_log_group" {
 # ──────────────────────────────────────────────────────────────
 
 module "chat_lambda_role" {
-  source = "../../modules/iam_role"
+  source = "./modules/iam_role"
 
   name             = "${local.name_prefix}-chat-role"
   trusted_services = ["lambda.amazonaws.com"]
@@ -120,7 +120,7 @@ module "chat_lambda_role" {
 }
 
 module "chat_bedrock_permissions" {
-  source = "../../modules/bedrock_permissions"
+  source = "./modules/bedrock_permissions"
 
   name                 = "${local.name_prefix}-chat-bedrock"
   aws_region           = var.aws_region
@@ -135,13 +135,13 @@ module "chat_bedrock_permissions" {
 # ──────────────────────────────────────────────────────────────
 
 module "chat_lambda" {
-  source = "../../modules/lambda_function"
+  source = "./modules/lambda_function"
 
   function_name    = local.chat_lambda_name
   role_arn         = module.chat_lambda_role.role_arn
   s3_bucket        = module.artifact_bucket.bucket_name
   s3_key           = var.chat_lambda_package_s3_key
-  source_code_hash = filebase64sha256("${path.root}/../../../artifacts/lambda/chat_bundle.zip")
+  source_code_hash = filebase64sha256("${path.root}/../artifacts/lambda/chat_bundle.zip")
   runtime          = var.lambda_runtime
   handler          = "src.aws.lambda_handlers.chat_api.chat"
   timeout          = var.chat_lambda_timeout_seconds

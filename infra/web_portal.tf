@@ -7,7 +7,7 @@ locals {
 # ──────────────────────────────────────────────────────────────
 
 module "site_bucket" {
-  source = "../../modules/s3_bucket"
+  source = "./modules/s3_bucket"
 
   bucket_name   = local.site_bucket_name
   force_destroy = var.force_destroy
