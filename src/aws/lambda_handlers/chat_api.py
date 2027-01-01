@@ -4,7 +4,7 @@ import json
 import os
 from typing import Any
 
-from src.analytics.athena_client import AthenaClient
+from src.analytics.athena_client import AthenaClient, AthenaQueryError
 from src.analytics.bedrock_sql import BedrockSqlGenerator
 from src.analytics.sql_validator import SqlValidationError
 from src.aws.logging_utils import get_logger
@@ -145,6 +145,19 @@ def chat(event: dict[str, Any], _context: Any = None) -> dict[str, Any]:
         return _json_response(
             504,
             {"error": "timeout", "message": "query did not complete within the time limit."},
+        )
+    except AthenaQueryError as exc:
+        logger.error(
+            {
+                "message": "Athena query failed",
+                "user_question": question[:200],
+                "generated_sql": validated_sql.sql,
+                "error": str(exc),
+            }
+        )
+        return _json_response(
+            502,
+            {"error": "query_execution_error", "message": "The generated query could not be executed."},
         )
 
     answer = _summarize_results(
