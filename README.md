@@ -64,7 +64,7 @@ things, the web app has no login.
 
 ## Architecture
 
-![Invoice Pipeline Architecture](docs/resources/architecture_diagram.png)
+![Technical architecture: the web portal uploads invoices to S3; SQS and Step Functions orchestrate Textract and Bedrock; results land in a layered S3 data lake queried with Athena through a validated chat endpoint](docs/resources/architecture_overview.png)
 
 1. The browser uploads each file directly to S3 through a presigned URL.
 2. SQS queues the file and Step Functions runs the processing steps.
@@ -77,17 +77,10 @@ things, the web app has no login.
 The web app is a React + Vite site on S3 and CloudFront, protected by WAF rate
 limits. All infrastructure is defined in Terraform.
 
-<details>
-<summary>Show technical diagram</summary>
-
-![Technical architecture: the web portal uploads invoices to S3; SQS and Step Functions orchestrate Textract and Bedrock; results land in a layered S3 data lake queried with Athena through a validated chat endpoint](docs/resources/architecture_overview.png)
-
-Generated from
+The diagram is generated from
 [`architecture_overview.dot`](docs/resources/architecture_overview.dot). For
 edge-by-edge detail see [`architecture.dot`](docs/resources/architecture.dot),
 and for Mermaid diagrams see [`diagram.md`](docs/resources/diagram.md).
-
-</details>
 
 <details>
 <summary>Show API endpoints and data lake layers</summary>
